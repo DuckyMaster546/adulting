@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Green Wheel — Lunch Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --green-mid: #639922;
+    --green-dark: #27500A;
+    --pink: #E91E8C;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --cream: #FAFAF7;
+    --bark: #3C3A30;
+    --bark-soft: #6B6860;
+    --white: #FFFFFF;
+    --tag-h: 28px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--green-dark);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 56px 32px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .truck-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #C0DD97;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 84px);
+    font-weight: 900;
+    color: #FFFFFF;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: #97C459;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: #9FE1CB;
+    margin-top: 14px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero-tag {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #C0DD97;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-weight: 400;
+  }
+  .hero-deco {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.06;
+    background: #97C459;
+  }
+  .hero-deco.a { width: 320px; height: 320px; top: -100px; left: -100px; }
+  .hero-deco.b { width: 200px; height: 200px; bottom: -60px; right: -40px; }
+
+  /* ── NAV TABS ── */
+  .tab-nav {
+    background: var(--white);
+    border-bottom: 1px solid #E8E8E0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tab-nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    padding: 0 24px;
+  }
+  .tab-btn {
+    padding: 16px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bark-soft);
+    background: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--green-mid); }
+  .tab-btn.active { color: var(--green-dark); border-bottom-color: var(--green-mid); }
+
+  /* ── CONTENT ── */
+  .content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .section-label h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--bark);
+    letter-spacing: -0.02em;
+  }
+  .section-label .count-pill {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  /* ── MAIN DISH CARDS ── */
+  .mains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .dish-card {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid #E8E8E0;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .dish-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(59,109,17,0.10);
+  }
+  .card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    background: var(--green-light);
+  }
+  .card-img-placeholder {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+  }
+  .card-body { padding: 20px; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--bark);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--bark-soft);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #F0EFE8;
+    padding-top: 14px;
+    margin-top: 4px;
+  }
+  .card-price {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--green-dark);
+    font-family: 'Playfair Display', serif;
+  }
+  .nutrition-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .ntag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 100px;
+  }
+  .ntag.protein { background: #EDE9FE; color: #4C3BA0; }
+  .ntag.fiber { background: var(--green-light); color: var(--green-dark); }
+  .ntag.grains { background: var(--amber-light); color: #6B3D0A; }
+  .ntag.omega { background: #E6F1FB; color: #0C447C; }
+  .ntag.veg { background: var(--teal-light); color: #085041; }
+
+  /* ── SIDES GRID ── */
+  .sides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+  }
+  .side-card {
+    background: var(--white);
+    border: 1px solid #E8E8E0;
+    border-radius: 14px;
+    padding: 18px 16px;
+    transition: transform 0.18s;
+  }
+  .side-card:hover { transform: translateY(-2px); }
+  .side-icon { font-size: 36px; margin-bottom: 10px; }
+  .side-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--bark);
+    margin-bottom: 5px;
+    line-height: 1.2;
+  }
+  .side-desc { font-size: 12px; color: var(--bark-soft); line-height: 1.5; margin-bottom: 12px; }
+  .side-price { font-size: 15px; font-weight: 600; color: var(--green-mid); }
+
+  /* ── BEVERAGES ── */
+  .bevs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .bev-card {
+    background: var(--white);
+    border: 1px solid #E8E8E0;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.18s;
+  }
+  .bev-card:hover { transform: translateY(-2px); }
+  .bev-accent {
+    height: 5px;
+  }
+  .bev-body { padding: 18px; }
+  .bev-icon { font-size: 32px; margin-bottom: 8px; }
+  .bev-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bark);
+    margin-bottom: 5px;
+  }
+  .bev-desc { font-size: 12px; color: var(--bark-soft); line-height: 1.55; margin-bottom: 14px; }
+  .bev-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bev-price { font-size: 16px; font-weight: 600; color: var(--teal); }
+  .sugar-free-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: var(--teal-light);
+    color: #085041;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── REFLECTION TAB ── */
+  .reflection-card {
+    background: var(--white);
+    border: 1px solid #E8E8E0;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+  .ref-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #F0EFE8;
+  }
+  .ref-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ref-head h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bark);
+  }
+  .ref-body { font-size: 14px; color: var(--bark-soft); line-height: 1.75; }
+  .ref-body strong { color: var(--bark); font-weight: 600; }
+  .ref-body em { color: var(--green-dark); font-style: normal; font-weight: 500; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .ref-box {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--bark-soft);
+    line-height: 1.6;
+  }
+  .ref-box-label { font-size: 11px; font-weight: 600; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+
+  .mcq-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--bark-soft);
+  }
+  .mcq-option.selected {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-weight: 500;
+  }
+  .mcq-letter {
+    font-weight: 700;
+    min-width: 18px;
+    font-size: 13px;
+  }
+  .mcq-check { margin-left: auto; font-weight: 700; color: var(--green-mid); }
+
+  /* ── FOOTER ── */
+  .menu-footer {
+    background: var(--green-dark);
+    color: #9FE1CB;
+    text-align: center;
+    padding: 28px 24px;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .menu-footer strong {
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 42px; }
+    .mains-grid { grid-template-columns: 1fr; }
+    .ref-grid { grid-template-columns: 1fr; }
+    .tab-btn { padding: 14px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-deco a"></div>
+  <div class="hero-deco b"></div>
+  <div class="hero-inner">
+    <span class="truck-badge">🌿 Student Lunch — Est. 2026</span>
+    <h1>The <em>Green</em><br>Wheel 🚚</h1>
+    <p class="hero-sub">Fresh · Nutritious · Affordable · Sugar-Free Drinks</p>
+    <div class="hero-tags">
+      <span class="hero-tag">3 Healthy Mains</span>
+      <span class="hero-tag">5 Nutritious Sides</span>
+      <span class="hero-tag">4 Sugar-Free Drinks</span>
+      <span class="hero-tag">Lunch Only</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" onclick="showTab('mains', this)">Main Dishes</button>
+    <button class="tab-btn" onclick="showTab('sides', this)">Sides</button>
+    <button class="tab-btn" onclick="showTab('beverages', this)">Beverages</button>
+    <button class="tab-btn" onclick="showTab('reflection', this)">Reflection</button>
+  </div>
+</nav>
+
+<main class="content">
+
+  <!-- MAINS -->
+  <section class="section active" id="tab-mains">
+    <div class="section-label">
+      <h2>Main Dishes</h2>
+      <span class="count-pill">3 items</span>
+    </div>
+    <div class="mains-grid">
+
+      <div class="dish-card">
+        <div class="card-img-placeholder" style="background:#EAF3DE;">🥗</div>
+        <div class="card-body">
+          <div class="card-title">Grilled Chicken &amp; Quinoa Power Bowl</div>
+          <div class="card-desc">Herb-marinated grilled chicken breast over fluffy quinoa, roasted bell peppers, cherry tomatoes, cucumber, and baby spinach. Drizzled with lemon-tahini dressing.</div>
+          <div class="nutrition-tags">
+            <span class="ntag protein">Protein</span>
+            <span class="ntag grains">Whole Grain</span>
+            <span class="ntag veg">Veggies</span>
+            <span class="ntag fiber">Fiber</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-price">$7.50</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dish-card">
+        <div class="card-img-placeholder" style="background:#E1F5EE;">🌮</div>
+        <div class="card-body">
+          <div class="card-title">Black Bean &amp; Sweet Potato Wrap</div>
+          <div class="card-desc">Whole-wheat tortilla filled with seasoned black beans, roasted sweet potato, shredded cabbage slaw, avocado slices, and a zesty lime-cilantro drizzle.</div>
+          <div class="nutrition-tags">
+            <span class="ntag protein">Protein</span>
+            <span class="ntag grains">Whole Grain</span>
+            <span class="ntag fiber">Fiber</span>
+            <span class="ntag veg">Veggies</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-price">$6.75</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dish-card">
+        <div class="card-img-placeholder" style="background:#FAEEDA;">🐟</div>
+        <div class="card-body">
+          <div class="card-title">Teriyaki Salmon Brown Rice Bowl</div>
+          <div class="card-desc">Wild-caught salmon glazed with low-sodium teriyaki over steamed brown rice, edamame, shredded carrots, sliced cucumber, and sesame seeds with a ginger dressing.</div>
+          <div class="nutrition-tags">
+            <span class="ntag omega">Omega-3</span>
+            <span class="ntag grains">Whole Grain</span>
+            <span class="ntag protein">Protein</span>
+            <span class="ntag veg">Veggies</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-price">$8.25</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SIDES -->
+  <section class="section" id="tab-sides">
+    <div class="section-label">
+      <h2>Side Dishes</h2>
+      <span class="count-pill">5 items</span>
+    </div>
+    <div class="sides-grid">
+
+      <div class="side-card">
+        <div class="side-icon">🥕</div>
+        <div class="side-name">Rainbow Veggie Sticks &amp; Hummus</div>
+        <div class="side-desc">Carrot, celery, cucumber, and bell pepper sticks with creamy house-made hummus.</div>
+        <div class="side-price">$2.50</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-icon">🍓</div>
+        <div class="side-name">Fresh Seasonal Fruit Cup</div>
+        <div class="side-desc">Rotating mix of strawberries, blueberries, melon, and pineapple — no added sugar.</div>
+        <div class="side-price">$2.25</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-icon">🥗</div>
+        <div class="side-name">Kale &amp; Apple Salad</div>
+        <div class="side-desc">Baby kale, thinly sliced apple, walnuts, dried cranberries, and apple cider vinaigrette.</div>
+        <div class="side-price">$3.00</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-icon">🫘</div>
+        <div class="side-name">Edamame with Sea Salt</div>
+        <div class="side-desc">Steamed whole edamame pods, lightly salted. High in plant protein and fiber.</div>
+        <div class="side-price">$2.00</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-icon">🌽</div>
+        <div class="side-name">Roasted Corn &amp; Black Bean Salsa</div>
+        <div class="side-desc">Fire-roasted corn, black beans, red onion, lime juice, and fresh cilantro. Served with baked pita chips.</div>
+        <div class="side-price">$2.75</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BEVERAGES -->
+  <section class="section" id="tab-beverages">
+    <div class="section-label">
+      <h2>Beverages</h2>
+      <span class="count-pill">4 items — all sugar-free</span>
+    </div>
+    <div class="bevs-grid">
+
+      <div class="bev-card">
+        <div class="bev-accent" style="background:#1D9E75;"></div>
+        <div class="bev-body">
+          <div class="bev-icon">🌿</div>
+          <div class="bev-name">Mint &amp; Cucumber Infused Water</div>
+          <div class="bev-desc">Still water naturally infused with fresh mint leaves and sliced cucumber. Hydrating and refreshing.</div>
+          <div class="bev-footer">
+            <span class="bev-price">$1.50</span>
+            <span class="sugar-free-badge">Sugar-Free</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bev-card">
+        <div class="bev-accent" style="background:#639922;"></div>
+        <div class="bev-body">
+          <div class="bev-icon">🍋</div>
+          <div class="bev-name">Unsweetened Hibiscus Iced Tea</div>
+          <div class="bev-desc">Chilled hibiscus herbal tea brewed fresh daily. Rich in antioxidants with a naturally tart flavor.</div>
+          <div class="bev-footer">
+            <span class="bev-price">$2.00</span>
+            <span class="sugar-free-badge">Sugar-Free</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bev-card">
+        <div class="bev-accent" style="background:#0F6E56;"></div>
+        <div class="bev-body">
+          <div class="bev-icon">🫧</div>
+          <div class="bev-name">Sparkling Water with Citrus</div>
+          <div class="bev-desc">Plain sparkling water with a squeeze of fresh lemon or lime. Zero calories, zero sugar.</div>
+          <div class="bev-footer">
+            <span class="bev-price">$1.75</span>
+            <span class="sugar-free-badge">Sugar-Free</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bev-card">
+        <div class="bev-accent" style="background:#3B6D11;"></div>
+        <div class="bev-body">
+          <div class="bev-icon">🍵</div>
+          <div class="bev-name">Cold Brew Green Tea</div>
+          <div class="bev-desc">Slow cold-brewed green tea — smooth, low-caffeine, naturally rich in antioxidants. Served over ice.</div>
+          <div class="bev-footer">
+            <span class="bev-price">$2.25</span>
+            <span class="sugar-free-badge">Sugar-Free</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REFLECTION -->
+  <section class="section" id="tab-reflection">
+    <div class="section-label">
+      <h2>Lesson Reflection</h2>
+    </div>
+
+    <div class="reflection-card">
+      <div class="ref-head">
+        <div class="ref-num">1</div>
+        <h3>The Concept Check-In</h3>
+      </div>
+      <div class="ref-body">
+        <div class="ref-grid">
+          <div class="ref-box">
+            <div class="ref-box-label">Truck Name</div>
+            The Green Wheel 🌿
+          </div>
+          <div class="ref-box">
+            <div class="ref-box-label">Meal Period</div>
+            Lunch
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflection-card">
+      <div class="ref-head">
+        <div class="ref-num">2</div>
+        <h3>Nutrition &amp; Justification 🍎</h3>
+      </div>
+      <div class="ref-body">
+        <p style="margin-bottom:14px;"><strong>Sales Pitch:</strong> <em>"Our Grilled Chicken Quinoa Power Bowl uses quinoa — a complete protein with all 9 essential amino acids — to fuel students through afternoon classes and support muscle recovery after physical activity."</em></p>
+
+        <p style="margin-bottom:12px; font-size:13px; color:var(--bark-soft);">Which requirement was hardest to keep tasty?</p>
+        <div class="mcq-option"><span class="mcq-letter">a)</span> Ensuring main dish had protein, veg, AND whole grains</div>
+        <div class="mcq-option"><span class="mcq-letter">b)</span> Creating appealing fruit/veggie-based sides</div>
+        <div class="mcq-option selected"><span class="mcq-letter">c)</span> Keeping all beverages 100% sugar-free <span class="mcq-check">✓ Selected</span></div>
+        <div class="mcq-option"><span class="mcq-letter">d)</span> Setting a price that covered costs but stayed affordable</div>
+
+        <p style="margin-top:14px; font-size:13px; font-style:italic; color:var(--bark-soft);">Students are used to flavored drinks like sodas and juices, so offering sparkling water, herbal teas, and infused waters required extra creativity to make them feel like a treat, not a compromise.</p>
+      </div>
+    </div>
+
+    <div class="reflection-card">
+      <div class="ref-head">
+        <div class="ref-num">3</div>
+        <h3>Feedback Loop 🗣️</h3>
+      </div>
+      <div class="ref-body">
+        <div class="ref-grid">
+          <div class="ref-box">
+            <div class="ref-box-label">Feedback Received</div>
+            "Your cucumber and hummus side might not feel filling enough on its own for a full lunch period."
+          </div>
+          <div class="ref-box">
+            <div class="ref-box-label">How I'd Change It</div>
+            Add a small portion of whole-grain pita chips alongside the hummus to make it more satisfying while keeping it nutritious and affordable.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reflection-card">
+      <div class="ref-head">
+        <div class="ref-num">4</div>
+        <h3>Final Reflection 🧠</h3>
+      </div>
+      <div class="ref-body">
+        <p><strong>The Business vs. Health Balance:</strong></p>
+        <p style="margin-top:10px;">I am most worried about whether students will actually pay <em>$7–8 for a healthy lunch</em> when there are cheaper, less nutritious options nearby. Healthy food often has a higher ingredient cost, and it can be hard to price it low enough to be affordable while still covering expenses.</p>
+        <p style="margin-top:10px;">I would consider offering a <em>"Student Combo Deal"</em> — a main + side + drink — at a slight discount to make the value feel more obvious and encourage repeat customers.</p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="menu-footer">
+  <strong>The Green Wheel</strong> &nbsp;·&nbsp; Healthy Lunch · Stockton, CA &nbsp;·&nbsp; "Eat Fresh, Think Clear"
+</footer>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
